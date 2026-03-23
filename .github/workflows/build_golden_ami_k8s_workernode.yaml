@@ -1,0 +1,71 @@
+name: Golden AMI — EKS Worker Node
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      eks_version:
+        description: "EKS version"
+        default: "1.35"
+      dry_run:
+        description: "Validate only, skip build"
+        type: boolean
+        default: false
+
+env:
+  AWS_REGION:     ap-south-1
+  EKS_VERSION:    ${{ github.event.inputs.eks_version || '1.35' }}
+  PACKER_VERSION: "1.11.2"
+
+jobs:
+  build-golden-ami:
+    name: Build Golden AMI
+    runs-on: ubuntu-22.04
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region:     ${{ env.AWS_REGION }}
+
+      - name: Setup Packer
+        uses: hashicorp/setup-packer@main
+        with:
+          version: ${{ env.PACKER_VERSION }}
+
+      - name: Fetch EKS optimized AMI & inject into packer file
+        run: |
+          chmod +x fetch_awseks_optimized_ami.sh
+          ./fetch_awseks_optimized_ami.sh
+
+      - name: Packer init
+        run: packer init golden-ami-workernode.pkr.hcl
+
+      - name: Packer validate
+        run: packer validate golden-ami-workernode.pkr.hcl
+
+      - name: Packer build
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        env:
+          PACKER_LOG: 1
+        run: |
+          packer build \
+            -var "eks_version=${{ env.EKS_VERSION }}" \
+            -var "aws_region=${{ env.AWS_REGION }}" \
+            golden-ami-workernode.pkr.hcl
+
+      - name: Save AMI ID artifact
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ami-id
+          path: default_aws_eks_optimised_ami.txt
+          retention-days: 30
