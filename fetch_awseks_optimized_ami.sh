@@ -16,7 +16,11 @@ echo "Resolved AMI: ${AMI_ID}"
 # Save to txt for reference
 echo "${AMI_ID}" > default_aws_eks_optimised_ami.txt
 
-# Inject into packer file (macOS-compatible sed)
-sed -i '' "s|source_ami *= *\"ami-[a-z0-9]*\"|source_ami = \"${AMI_ID}\"|" golden-ami-workernode.pkr.hcl
+# Inject into packer file — works on both Linux and macOS
+if sed --version 2>&1 | grep -q GNU; then
+  sed -i "s|source_ami *= *\"ami-[a-z0-9]*\"|source_ami = \"${AMI_ID}\"|" golden-ami-workernode.pkr.hcl
+else
+  sed -i '' "s|source_ami *= *\"ami-[a-z0-9]*\"|source_ami = \"${AMI_ID}\"|" golden-ami-workernode.pkr.hcl
+fi
 
 echo "Updated golden-ami-workernode.pkr.hcl with source_ami = ${AMI_ID}"
