@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REGION="ap-south-1"
-EKS_VERSION="1.33"
+EKS_VERSION="${EKS_VERSION:-1.35}"   # read from env, fallback to 1.35
 OS="amazon-linux-2023"
 
 AMI_ID=$(aws ssm get-parameter \
@@ -11,7 +11,7 @@ AMI_ID=$(aws ssm get-parameter \
   --query "Parameter.Value" \
   --output text)
 
-echo "Resolved AMI: ${AMI_ID}"
+echo "Resolved AMI: ${AMI_ID} (EKS ${EKS_VERSION})"
 
 # Save to txt for reference
 echo "${AMI_ID}" > default_aws_eks_optimised_ami.txt

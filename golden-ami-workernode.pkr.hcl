@@ -15,7 +15,7 @@ variable "aws_region" {
 
 variable "eks_version" {
   type    = string
-  default = "1.35"
+  default = "1.33"
 }
 
 
