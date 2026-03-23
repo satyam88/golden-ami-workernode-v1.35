@@ -1,0 +1,1 @@
+# golden-ami-workernode-v1.35
