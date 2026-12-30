@@ -14,3 +14,7 @@ crash.log
 
 # For built boxes
 *.box
+
+# Build output
+packer-manifest.json
+golden_ami_id.txt

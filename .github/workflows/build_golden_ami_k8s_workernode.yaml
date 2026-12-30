@@ -64,10 +64,17 @@ jobs:
             -var "aws_region=${{ env.AWS_REGION }}" \
             golden-ami-workernode.pkr.hcl
 
+      - name: Get the new AMI ID
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          jq -er '.last_run_uuid as $run | .builds[] | select(.packer_run_uuid == $run) | .artifact_id | split(":")[1]' \
+            packer-manifest.json > golden_ami_id.txt
+          echo "Golden AMI: $(cat golden_ami_id.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Save AMI ID artifact
         if: ${{ github.event.inputs.dry_run != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: ami-id
-          path: default_aws_eks_optimised_ami.txt
+          path: golden_ami_id.txt
           retention-days: 30

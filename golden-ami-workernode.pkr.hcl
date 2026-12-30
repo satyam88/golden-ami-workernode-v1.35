@@ -96,7 +96,7 @@ build {
   # 5. Install CloudWatch agent
   provisioner "shell" {
     inline = [
-      "sudo rpm -U https://s3.amazonaws.com/amazoncloudwatch-agent/amazon_linux/amd64/latest/amazon-cloudwatch-agent.rpm || true",
+      "sudo dnf install -y amazon-cloudwatch-agent",
       "sudo systemctl enable amazon-cloudwatch-agent"
     ]
   }
@@ -104,7 +104,7 @@ build {
   # 6. Ensure SSM agent is running
   provisioner "shell" {
     inline = [
-      "sudo dnf install -y amazon-ssm-agent || true",
+      "sudo dnf install -y amazon-ssm-agent",
       "sudo systemctl enable amazon-ssm-agent"
     ]
   }
@@ -119,5 +119,11 @@ build {
       "cat /dev/null | sudo tee /root/.bash_history",
       "sync"
     ]
+  }
+
+  # 8. Record the ID of the new AMI for the workflow
+  post-processor "manifest" {
+    output     = "packer-manifest.json"
+    strip_path = true
   }
 }

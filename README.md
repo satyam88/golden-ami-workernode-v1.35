@@ -53,6 +53,8 @@ The workflow runs on every push to `master`. You can also start it by hand with 
 | `eks_version` | `1.35` | Kubernetes version of the base image |
 | `dry_run` | `false` | Validate the template without building an AMI |
 
+When the build finishes, the new AMI ID is shown in the run summary and saved as the `ami-id` artifact.
+
 ## Build from your computer
 
 You need Packer, the AWS CLI and AWS credentials.
